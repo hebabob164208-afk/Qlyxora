@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qlyxora - منصة المهام والربح السريع</title>
+    <style>
+        :root {
+            --bg-dark: #0d1117;
+            --card-bg: #161b22;
+            --primary: #10b981;
+            --primary-hover: #059669;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --border: #30363d;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+        body { background-color: var(--bg-dark); color: var(--text-main); display: flex; justify-content: center; min-height: 100vh; }
+        .app-container { width: 100%; max-width: 480px; background: var(--bg-dark); min-height: 100vh; display: flex; flex-direction: column; border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
+        header { background: var(--card-bg); padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+        .logo { font-size: 22px; font-weight: 800; color: var(--primary); letter-spacing: 1px; display: flex; align-items: center; gap: 8px; }
+        .logo-icon { width: 28px; height: 28px; background: linear-gradient(135deg, #10b981, #047857); border-radius: 8px; display: inline-block; }
+        .user-badge { font-size: 13px; background: #21262d; padding: 6px 12px; border-radius: 20px; color: var(--text-muted); }
+        #login-screen { padding: 40px 24px; display: flex; flex-direction: column; justify-content: center; flex: 1; text-align: center; }
+        #login-screen h1 { font-size: 28px; margin-bottom: 10px; color: var(--primary); }
+        #login-screen p { color: var(--text-muted); margin-bottom: 30px; font-size: 14px; line-height: 1.6; }
+        input, select { width: 100%; padding: 14px; margin-bottom: 15px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; color: white; font-size: 15px; outline: none; }
+        input:focus { border-color: var(--primary); }
+        .btn { width: 100%; padding: 14px; background: var(--primary); color: #000; font-weight: 700; border: none; border-radius: 10px; font-size: 16px; cursor: pointer; transition: 0.2s; }
+        .btn:hover { background: var(--primary-hover); }
+        #main-screen { display: none; flex-direction: column; flex: 1; padding-bottom: 75px; }
+        .balance-card { margin: 20px; padding: 24px; background: linear-gradient(145deg, #161b22, #1f2937); border-radius: 16px; border: 1px solid var(--border); text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+        .balance-title { color: var(--text-muted); font-size: 14px; margin-bottom: 8px; }
+        .balance-amount { font-size: 36px; font-weight: 800; color: var(--primary); }
+        .balance-egp { font-size: 14px; color: #d1d5db; margin-top: 6px; }
+        .section-content { padding: 0 20px; display: none; }
+        .section-content.active { display: block; }
+        .section-title { font-size: 18px; margin-bottom: 15px; font-weight: 700; }
+        .offerwall-box { background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; padding: 20px; text-align: center; margin-bottom: 15px; }
+        .offerwall-box h3 { color: var(--primary); margin-bottom: 8px; }
+        .offerwall-box p { font-size: 13px; color: var(--text-muted); margin-bottom: 16px; line-height: 1.5; }
+        .badge-safe { display: inline-block; background: rgba(16, 185, 129, 0.15); color: var(--primary); padding: 4px 10px; border-radius: 6px; font-size: 12px; margin-bottom: 12px; }
+        nav { position: fixed; bottom: 0; width: 100%; max-width: 480px; background: var(--card-bg); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 12px 0; }
+        .nav-item { color: var(--text-muted); text-decoration: none; font-size: 13px; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; background: none; border: none; }
+        .nav-item.active { color: var(--primary); font-weight: 700; }
+        .alert { padding: 12px; border-radius: 8px; background: rgba(16, 185, 129, 0.15); color: var(--primary); font-size: 13px; margin-top: 15px; display: none; }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <header>
+        <div class="logo"><span class="logo-icon"></span> Qlyxora</div>
+        <div class="user-badge" id="header-user">زائر</div>
+    </header>
+    <div id="login-screen">
+        <h1>مرحباً بك في Qlyxora</h1>
+        <p>أنجز المهام السريعة، استطلاعات الرأي، واختبارات التحقق من هاتفك واسحب أرباحك يومياً عبر فودافون كاش.</p>
+        <input type="text" id="username-input" placeholder="اكتب اسمك أو بريدك الإلكتروني للبدء">
+        <button class="btn" onclick="loginUser()">ابدأ العمل الآن</button>
+    </div>
+    <div id="main-screen">
+        <div class="balance-card">
+            <div class="balance-title">رصيدك الحالي</div>
+            <div class="balance-amount"><span id="points-display">0</span> <span style="font-size:16px;">نقطة</span></div>
+            <div class="balance-egp">يعادل تقريباً: <strong id="egp-display">0.00</strong> جنيه مصري</div>
+        </div>
+        <div id="tab-tasks" class="section-content active">
+            <div class="section-title">المهام المتاحة اليوم</div>
+            <div class="offerwall-box">
+                <span class="badge-safe">✓ بدون تحميل ألعاب أو تطبيقات</span>
+                <h3>بوابة المهام السريعة (Fast Tasks)</h3>
+                <p>أجب عن استطلاعات الرأي القصيرة أو نفّذ مهام التصفح السريعة واحصل على نقاطك فوراً.</p>
+                <button class="btn" onclick="openOfferwall()">فتح قائمة المهام</button>
+            </div>
+            <div class="offerwall-box">
+                <span class="badge-safe">✓ مكافأة يومية</span>
+                <h3>تسجيل الحضور اليومي</h3>
+                <p>احصل على 10 نقاط مجانية يومياً عند فتح التطبيق.</p>
+                <button class="btn" style="background:#21262d; color:white;" onclick="claimDaily()">استلام المكافأة (10 نقاط)</button>
+            </div>
+            <div id="task-alert" class="alert"></div>
+        </div>
+        <div id="tab-withdraw" class="section-content">
+            <div class="section-title">سحب الأرباح</div>
+            <div class="offerwall-box" style="text-align:right;">
+                <p style="margin-bottom:15px;">الحد الأدنى للسحب هو <strong>20 جنيه مصري</strong> (400 نقطة). يتم التحويل خلال أقل من 24 ساعة.</p>
+                <label style="font-size:13px; color:#9ca3af;">طريقة السحب:</label>
+                <select id="withdraw-method">
+                    <option value="vodafone">فودافون كاش (Vodafone Cash)</option>
+                    <option value="instapay">إنستا باي (InstaPay)</option>
+                    <option value="binance">بينانس (Binance USDT)</option>
+                </select>
+                <input type="text" id="withdraw-account" placeholder="رقم المحفظة أو عنوان المحفظة">
+                <input type="number" id="withdraw-amount" placeholder="عدد النقاط المراد سحبها (الحد الأدنى 400)">
+                <button class="btn" onclick="requestWithdraw()">تأكيد طلب السحب</button>
+                <div id="withdraw-alert" class="alert"></div>
+            </div>
+        </div>
+        <nav>
+            <button class="nav-item active" onclick="switchTab('tasks', this)"><span>⚡</span><span>المهام</span></button>
+            <button class="nav-item" onclick="switchTab('withdraw', this)"><span>💳</span><span>سحب الأرباح</span></button>
+        </nav>
+    </div>
+</div>
+<script>
+    let points = parseInt(localStorage.getItem('qlyxora_points')) || 0;
+    let user = localStorage.getItem('qlyxora_user') || '';
+    function updateUI() {
+        document.getElementById('points-display').innerText = points;
+        document.getElementById('egp-display').innerText = (points * 0.05).toFixed(2);
+        localStorage.setItem('qlyxora_points', points);
+    }
+    if (user) {
+        document.getElementById('login-screen').style.display = 'none';
+        document.getElementById('main-screen').style.display = 'flex';
+        document.getElementById('header-user').innerText = user;
+        updateUI();
+    }
+    function loginUser() {
+        const input = document.getElementById('username-input').value.trim();
+        if (!input) return alert('من فضلك اكتب اسمك أولاً');
+        localStorage.setItem('qlyxora_user', input);
+        location.reload();
+    }
+    function switchTab(tab, el) {
+        document.querySelectorAll('.section-content').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        document.getElementById('tab-' + tab).classList.add('active');
+        el.classList.add('active');
+    }
+    function claimDaily() {
+        const today = new Date().toDateString();
+        if (localStorage.getItem('qlyxora_daily') === today) {
+            showAlert('task-alert', 'لقد استلمت مكافأة اليوم بالفعل! عد غداً.');
+            return;
+        }
+        points += 10;
+        localStorage.setItem('qlyxora_daily', today);
+        updateUI();
+        showAlert('task-alert', 'تمت إضافة 10 نقاط إلى رصيدك بنجاح!');
+    }
+    function openOfferwall() {
+        showAlert('task-alert', 'جاري تجهيز بوابة المهام... سيتم ربطها فور تفعيل حساب المعلنين.');
+    }
+    function requestWithdraw() {
+        const acc = document.getElementById('withdraw-account').value.trim();
+        const amt = parseInt(document.getElementById('withdraw-amount').value);
+        if (!acc || !amt || amt < 400) return alert('تأكد من إدخال رقم المحفظة وأن النقاط لا تقل عن 400 نقطة.');
+        if (amt > points) return alert('رصيدك الحالي لا يكفي لإتمام هذا السحب.');
+        points -= amt;
+        updateUI();
+        showAlert('withdraw-alert', 'تم إرسال طلب السحب بنجاح! سيتم التحويل خلال 24 ساعة.');
+    }
+    function showAlert(id, msg) {
+const el = document.getElementById(id);
+el.innerText = msg;
+el.style.display = 'block';
+}
+</script>
+</body>
+</html>
